@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="logo" href="#generator">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v0M14 20h0M20 20h1v1"/>
+        </svg>
+        QR Studio
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="nav-links" id="navLinks">
+        <a href="#generator">Generator</a>
+        <a href="#recent">My QR Codes</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <section id="generator" class="intro">
+      <h1>Create your QR code</h1>
+      <p class="muted">Generate customizable QR codes for links, text, and more.</p>
+    </section>
+    <div class="workspace">
+      <section class="card" aria-labelledby="configTitle">
+        <h2 id="configTitle">Configuration</h2>
+        <div class="field">
+          <span class="label" id="typeLabel">Content type</span>
+          <div class="segmented" role="group" aria-labelledby="typeLabel" id="typeButtons">
+            <button type="button" class="seg active" data-type="url" aria-pressed="true">URL</button>
+            <button type="button" class="seg" data-type="text" aria-pressed="false">Text</button>
+            <button type="button" class="seg" data-type="email" aria-pressed="false">Email</button>
+            <button type="button" class="seg" data-type="phone" aria-pressed="false">Phone</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="contentInput" id="contentLabel">Website URL</label>
+          <input class="input" id="contentInput" type="text" placeholder="https://example.com" autocomplete="off">
+          <textarea class="input" id="contentText" rows="4" maxlength="1000" placeholder="Type or paste your text" hidden></textarea>
+          <p class="hint" id="contentHint"></p>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label class="label" for="fgColor">Foreground</label>
+            <div class="color">
+              <input type="color" id="fgColor" value="#171717">
+              <output id="fgValue">#171717</output>
+            </div>
+          </div>
+          <div class="field">
+            <label class="label" for="bgColor">Background</label>
+            <div class="color">
+              <input type="color" id="bgColor" value="#ffffff">
+              <output id="bgValue">#FFFFFF</output>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label class="label" for="sizeSelect">Size</label>
+            <select class="input" id="sizeSelect">
+              <option value="256">Small (256 px)</option>
+              <option value="512" selected>Medium (512 px)</option>
+              <option value="1024">Large (1024 px)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="ecSelect">Error correction</label>
+            <select class="input" id="ecSelect">
+              <option value="L">Low (7%)</option>
+              <option value="M" selected>Medium (15%)</option>
+              <option value="Q">Quartile (25%)</option>
+              <option value="H">High (30%)</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn primary full" id="generateBtn" type="button">Generate QR code</button>
+      </section>
+      <section class="card preview-card" aria-labelledby="previewTitle">
+        <h2 id="previewTitle">Preview</h2>
+        <div class="preview-box" id="previewBox">
+          <div class="empty" id="emptyState">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v0M14 20h0M20 20h1v1"/>
+            </svg>
+            <p>Your QR code will appear here.</p>
+          </div>
+          <img id="qrImage" alt="Generated QR code" hidden>
+        </div>
+        <p class="muted small center" id="previewDesc">Choose a content type, enter your content, then select Generate.</p>
+        <div class="actions">
+          <button class="btn" id="downloadPng" type="button" disabled>Download PNG</button>
+          <button class="btn" id="downloadSvg" type="button" disabled>Download SVG</button>
+          <button class="btn" id="copyBtn" type="button" disabled>Copy content</button>
+        </div>
+      </section>
+    </div>
+    <section id="recent" class="recent">
+      <h2>Recently generated</h2>
+      <div class="card list-card">
+        <p class="muted small empty-list" id="emptyList">QR codes you generate will be listed here.</p>
+        <ul class="list" id="historyList"></ul>
+      </div>
+    </section>
+    <section id="about" class="about">
+      <h2>About</h2>
+      <p class="muted">QR Studio creates QR codes for links, text, email addresses, and phone numbers.
+        Your recent codes are saved on the server running this app. Use higher error correction if you
+        plan to print your code at a small size.</p>
+    </section>
+  </main>
+  <footer class="footer"><div class="container muted small">QR Studio</div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
